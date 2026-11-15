@@ -1,6 +1,6 @@
 ---
 name: snap
-description: Snapshot recent work into Kevin's org directory (/Volumes/dev/org, claude- naming, claude-snapshots.org index). Two triggers. "snap that as is" — mark the indicated response for verbatim inclusion in the next snapshot (stash it immediately; nothing written to the org dir yet). "snap session" or /snap — write the snapshot of work since the last snapshot: summarized per the guidelines, plus every marked response included as-is, uncompressed.
+description: Snapshot recent work into Kevin's org directory (/Volumes/dev/org, claude- naming, claude-snapshots.org index). Two triggers. "snap that as is" — mark the indicated response for verbatim inclusion in the next snapshot (stash it immediately; nothing written to the org dir yet). "snap session [topic]" or /snap [topic] — write the snapshot of work since the last snapshot into that topic's directory (admin, languages, …; proposed and confirmed if omitted): summarized per the guidelines, plus every marked response included as-is, uncompressed.
 ---
 
 # Snapshot recent work into the org directory
@@ -9,8 +9,22 @@ Two ways in:
 
 - **"snap that as is"** (mid-session, about a specific response) → *mark mode*:
   stash that response for the next snapshot. No org-dir writes yet.
-- **"snap session"** / `/snap` → *snapshot mode*: two phases — snapshot, then
-  persist.
+- **"snap session [topic]"** / `/snap [topic]` → *snapshot mode*: pick the
+  topic, then two phases — snapshot, then persist.
+
+## Topic
+
+Every snapshot goes to exactly one topic. The topics are the `*` sections of
+`/Volumes/dev/org/claude-snapshots.org` (see `org-style` → Topics); read the
+list there, not from memory.
+- Topic given (`/snap languages`) → use it.
+- Topic omitted → propose the best fit from the index's topics in one line and wait
+  for Kevin's confirmation before writing.
+- Topic not in the index → ask whether to add it (it needs his OK; then
+  create `claude-<topic>/` and the index section with a scope preamble). Never invent a
+  directory silently.
+- A session that spans topics still gets one snapshot in the best-fit topic;
+  link related snapshots in other topics with `../claude-<other>/<file>`.
 
 ## Mark mode — "snap that as is"
 
@@ -42,7 +56,10 @@ structure. Omit sections that are empty; do not pad.
    they make sense months later without the chat.
 3. **Concepts nailed down** — explanations or mental models established during
    the work, compressed to their load-bearing facts. Include corrections of
-   earlier misunderstandings ("X was overstated; actually Y").
+   earlier misunderstandings ("X was overstated; actually Y"). For the
+   `languages` topic, group concepts by language and keep any cross-language
+   comparisons made (a short "cf. <lang>: …" line each) — they feed the
+   comparison reminders in later sessions.
 4. **As-is responses** — every response marked via "snap that as is", read
    back from the stash file (`~/Claude/snap-pending/<cwd-key>.md`, see Mark
    mode). Each gets its own
@@ -68,10 +85,13 @@ Target directory: **/Volumes/dev/org** (a git repo; Kevin's org knowledge base).
 
 1. **Naming, style, immutability, index**: apply the `org-style` skill
    (`~/.claude/skills/org-style/SKILL.md`) — the single source of truth for
-   destination, `claude-session-<date>-<topic>.org` naming, append-only
+   destination, `claude-<topic>/claude-<topic>-<date>-<slug>.org` naming, topics,
+   append-only
    immutability, document skeleton, markup, and the `claude-snapshots.org`
    index update. Do not duplicate or override its rules here. Snap-specific:
-   the topic slug is yours to choose (Kevin doesn't supply titles), and the
+   the filename slug is yours to choose (Kevin doesn't supply titles); the
+   index entry goes under the topic's `*` section; for `languages`, the hook
+   leads with the language, then concepts, then comparisons; the
    `* Reference docs (legacy)` index section never receives snapshots.
 2. **No git operations** — Kevin commits and pushes the org repo himself. Just
    tell him what was written so he can push.

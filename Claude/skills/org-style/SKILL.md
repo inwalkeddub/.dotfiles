@@ -15,17 +15,28 @@ every future output (any Claude, any surface) follows it.
 - Org docs live in =/Volumes/dev/org= (a git repo; Kevin commits and pushes
   himself — never run git operations there).
 - Filenames: lowercase kebab-case. Claude-generated docs carry the =claude-=
-  prefix. Dated session snapshots live in the =claude-session/= subdirectory
-  (moved there 2026-11-02), named
-  =claude-session/claude-session-<YYYY-MM-DD>-<topic>.org=. The index and
+  prefix. Dated session snapshots are grouped by *topic*, one subdirectory per
+  topic, named
+  =claude-<topic>/claude-<topic>-<YYYY-MM-DD>-<slug>.org=. The index and
   Kevin's topic files stay at the repo root. A link from a snapshot *up* to a
   root file (e.g. =bankruptcy.org=) therefore uses =../=; links *between*
-  snapshots stay bare filenames (they resolve within =claude-session/=).
+  snapshots of the same topic stay bare filenames; links *across* topics use
+  =../claude-<other>/<file>=.
+- *Topics* (ratified 2026-11-14). The list of topics is NOT kept here: the
+  =*= sections of =claude-snapshots.org= (other than =* Reference docs
+  (legacy)= and =* Naming scheme=) ARE the topic list, and each section's
+  preamble defines that topic's scope and any hook conventions. Read them
+  there. Topics aren't hermetic — pick the best fit; outliers are fine.
+  Adding a topic needs Kevin's OK (no ad-hoc directories); then create
+  =claude-<topic>/= and its index section (with a scope preamble) — never edit
+  this skill for it, so surfaces' copies don't drift. Reserved — never topics:
+  =history=, =snapshots=, =session=.
 - The dated corpus is *chronological, append-only, immutable*: never edit,
   merge into, or refresh an existing doc — continue a topic by linking to the
   prior file. Same-day/same-topic collision → =-2= suffix or a more specific
   topic. (*Sanctioned exception*: a one-time structural move of the corpus —
-  e.g. the 2026-11-02 relocation into =claude-session/= — may mechanically
+  e.g. the 2026-11-02 relocation into =claude-session/= or its 2026-11-14
+  rename to =claude-admin/= — may mechanically
   rewrite link *paths* to keep existing links resolving. Paths only, never
   content; it preserves meaning and is not a content edit.)
 - *Generated mirrors are the exception to the immutable rule.* The
@@ -35,13 +46,13 @@ every future output (any Claude, any surface) follows it.
   =~/Claude/history/build_all_history.py=. The append-only/immutable rule above
   does NOT apply to them: never hand-edit them (edits are overwritten), and they
   index into =claude-history.org=, not =claude-snapshots.org=. The deliberate
-  =claude-history-= prefix (vs =claude-session-=) is what marks them so no
+  =claude-history-= prefix (vs the =claude-<topic>-= snapshot prefixes) is what marks them so no
   session mistakes them for the curated snapshot corpus.
-- Every new =claude-*= file gets a link in =claude-snapshots.org= under
-  =* Session snapshots (dated)=, kept in date order. The index is a *retrieval
-  aid*: each entry MUST carry a one-line hook so a future session can judge
-  relevance WITHOUT opening the file. Format:
-  =- [[file:claude-session/<filename>][<YYYY-MM-DD> — <Title>]] :: <hook>=
+- Every new =claude-*= file gets a link in =claude-snapshots.org= under its
+  topic's =*= section (=* Admin=, =* Languages=, …), kept in date order. The
+  index is a *retrieval aid*: each entry MUST carry a one-line hook so a
+  future session can judge relevance WITHOUT opening the file. Format:
+  =- [[file:claude-<topic>/<filename>][<YYYY-MM-DD> — <Title>]] :: <hook>=
   The hook names the concrete searchable nouns in the doc — tools, filenames,
   concepts, the decisions made (e.g. "gptel Anthropic backend; org link
   durability; heading-vs-list") — not a restatement of the title. One line.
@@ -97,7 +108,7 @@ has a home creates an orphan Kevin has to merge by hand.
 ## Agenda: TODO keywords & timestamps
 Ratified 2026-08-30 — Kevin is learning org-agenda. Use these in *living* task
 docs (his hand-authored =<topic>.org= agendas, project trackers), NOT in the
-immutable =claude-session-*= snapshots: those stay prose with static
+immutable =claude-<topic>-*= snapshots: those stay prose with static
 checkboxes, and the append-only rule means you never cycle a keyword or
 retro-tick state in one.
 - TODO keywords per file via =#+todo: TODO WAITING | DONE CANCELLED=. Left of

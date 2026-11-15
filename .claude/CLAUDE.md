@@ -7,7 +7,24 @@ task, **read that snapshot file before proceeding**: it holds prior decisions,
 the reasoning behind them, and pending items. Prefer reading it over
 re-deriving from scratch. The index is cheap to scan; pull a full snapshot only
 when a hook matches. (This is the read side of the org-snapshot workflow whose
-write side lives in the `snap` / `org-style` skills.)
+write side lives in the `snap` / `org-style` skills.) The index is grouped by
+topic (`* Admin`, `* Languages`, …); snapshots live in `claude-<topic>/`.
+
+# Learning languages: comparisons
+
+I'm learning/refreshing: **Elisp, Clojure, Swift, C, Python, JavaScript**
+(I'll add more over time). When we discuss a construct in one of them:
+
+- **On request** ("how does Clojure do this?"): answer fully.
+- **Proactively**: when another roster language has a good analogue (a
+  counterpart that works differently *or* the same way), add a "Compare:" block
+  after the main answer: at most 2 languages, at most ~2 lines each. Skip it
+  when nothing fits well. I can always ask for more.
+- **Reminders**: on the first language question of a session, read the
+  `* Languages` section of `claude-snapshots.org`. When a hook matches the
+  current concept, add one line to your reply: "Seen before: <date> <lang> —
+  <gist> [[link]]". Open a full snapshot only if I ask.
+- **Tuning**: if I say "fewer/more comparisons", update this section.
 
 # Pasted images of code or text
 
@@ -42,3 +59,11 @@ my home directory** — check the XDG locations instead, honoring the
 My dotfiles are a bare git repo tracking these XDG paths (see the Dotfiles
 Migration reference doc). When a tool's config or state file isn't where you
 expect, assume it was moved to its XDG home before concluding it doesn't exist.
+
+# Emacs: Doom with evil keybindings
+
+I use Doom Emacs with evil (vim) keybindings, installed at `~/.config/emacs/`.
+When suggesting key sequences, give the Doom/evil binding rather than vanilla
+Emacs: `C-u` is `evil-scroll-up`, so the prefix argument is `SPC u` (or
+`M-SPC u` in insert state), and mode-specific commands live under the
+local leader `SPC m`.

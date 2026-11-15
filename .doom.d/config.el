@@ -5,6 +5,12 @@
 
 (setq gnutls-log-level 3)
 
+;; Emacs.app's Info.plist hardcodes a versioned gcc LIBRARY_PATH that goes stale
+;; on every `brew upgrade gcc' (ld then warns "search path ... not found" in
+;; SPC c c builds). native-comp doesn't need it: site-start.el passes the gcc
+;; dirs via `native-comp-driver-options'. Keep it out of child processes.
+(setenv "LIBRARY_PATH" nil)
+
 ;; Some functionality uses this to identify you, e.g. GPG configuration, email
 ;; clients, file templates and snippets. It is optional.
 (setq user-full-name "Kevin Rathbun"
@@ -97,12 +103,23 @@
            (unless (string= "-" project-name)
              (format (if (buffer-modified-p)  " ◉ %s" "  ●  %s") project-name))))))
 
-(setq display-line-numbers-type 'relative)
+(setq display-line-numbers-type 'visual)
 
 (setq org-directory "/Volumes/dev/org/")
 (setq org-agenda-files (list org-directory))
 (setq org-enforce-todo-dependencies t)   ; makes :ORDERED: actually bite
 (setq org-log-done 'time)                 ; timestamp on completion
+(setq org-log-into-drawer t)              ; tuck state-change/repeat logs into a :LOGBOOK: drawer
+
+;; vc-gutter (diff-hl): Doom's 'thread async update never draws on macOS GUI
+;; Emacs 30.2 (verified 2026-11-11: no marks after save until set to nil).
+;; Faces: modus-vivendi-tinted leaves them unspecified, so all marks were white.
+(after! diff-hl
+  (setq diff-hl-update-async nil))
+(custom-set-faces!
+  '(diff-hl-insert :foreground "#44bc44" :background unspecified)   ; added: green
+  '(diff-hl-change :foreground "#2fafff" :background unspecified)   ; changed: blue
+  '(diff-hl-delete :foreground "#ff5f59" :background unspecified))  ; deleted: red
 
 ;; gptel: Anthropic backend; API key read from the macOS login keychain
 ;; (stored via: security add-generic-password -s anthropic-api-key -a gptel -w <key>)
@@ -151,8 +168,6 @@
 
 ;; PDF
 ;;
-;; to build pdf-tools
-(setenv "PKG_CONFIG_PATH" "/usr/local/lib/pkgconfig:/usr/local/Cellar/libffi/3.2.1/lib/pkgconfig")
 ;; for pdf-tools on retina
 (setq pdf-view-use-scaling t)
 (setq-default pdf-view-display-size 'fit-width)
