@@ -22,14 +22,15 @@ local apps = {
     n = "Notes",
     r = "Google Chrome",
     d = "Finder",
-    a = "Anki",
+    k = "Anki",
+    a = "Emacs", -- the always-open GUI Emacs (also hosts the server emacsclient uses)
 }
 for key, app in pairs(apps) do
     hyper:bind({}, key, function() hs.application.launchOrFocus(app) end)
 end
 
 -- Edit any text field in emacsclient, then paste the result back.
--- Bind: ⌘⌥E. Finish editing in Emacs with C-x # (server-edit).
+-- Bind: hyper-E. Finish editing in Emacs with C-x # (server-edit).
 -- Requires the Emacs server: (server-start) in init.el, or `emacs --daemon`.
 
 local emacsclient = "/opt/homebrew/bin/emacsclient" -- `which emacsclient` to check;
