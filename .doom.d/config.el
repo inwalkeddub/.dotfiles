@@ -62,6 +62,18 @@
   (setq doom-modeline-persp-name t
         doom-modeline-major-mode-icon t))
 
+;; Workspace names for new (emacsclient) frames: Doom picks "#N" from
+;; `persp-names-cache', which can drift from the real perspective table
+;; (`persp-names'). A drifted name gets reused, and closing one frame then
+;; kills the other frame's workspace, dropping it onto the GUI's workspace.
+;; Pick N from the real table instead.
+(defadvice! +my/workspace-generate-id-a ()
+  :override #'+workspace--generate-id
+  (1+ (or (cl-loop for name in (persp-names)
+                   when (string-match-p "^#[0-9]+$" name)
+                   maximize (string-to-number (substring name 1)))
+          0)))
+
 (setq mac-command-modifier 'super)
 (setq mac-option-modifier  'meta)
 
@@ -111,6 +123,28 @@
 (setq org-log-done 'time)                 ; timestamp on completion
 (setq org-log-into-drawer t)              ; tuck state-change/repeat logs into a :LOGBOOK: drawer
 
+;; Clip capture from any macOS app: Hammerspoon hyper-o copies the selection,
+;; asks the app for URL/title, and calls `+my/org-clip' via emacsclient -e.
+;; Opens Doom's small capture frame; C-c C-c files it and closes the frame.
+(after! org-capture
+  (add-to-list 'org-capture-templates
+               '("w" "Clip (hyper-o)" entry
+                 (file+headline +org-capture-notes-file "Inbox")
+                 "* %:description\n%U  %:link\n%i%?"
+                 :prepend t)
+               t))
+
+(defun +my/org-clip (link title body)
+  "Capture LINK, TITLE and selected BODY with the \"w\" template in a popup frame."
+  (require 'org-capture)
+  (org-link-store-props :link link :description title)
+  ;; Like org-protocol: keep org-capture from overwriting the link props above.
+  (let ((org-capture-link-is-already-stored t))
+    (+org-capture/open-frame
+     (unless (string-empty-p body)
+       (format "#+begin_quote\n%s\n#+end_quote\n" body))
+     "w")))
+
 ;; vc-gutter (diff-hl): Doom's 'thread async update never draws on macOS GUI
 ;; Emacs 30.2 (verified 2026-11-11: no marks after save until set to nil).
 ;; Faces: modus-vivendi-tinted leaves them unspecified, so all marks were white.
@@ -134,6 +168,70 @@
                                (string-trim
                                 (shell-command-to-string
                                  "security find-generic-password -w -s anthropic-api-key -a gptel"))))))
+
+;; French verb lookup: Hammerspoon hyper-f copies the selected word (e.g. in
+;; Books) and calls `+my/french-verb' via emacsclient -e. Opens a small frame,
+;; asks Claude (Haiku, for speed) for the form + conjugation tables; q closes.
+(defvar +my/french-verb-tenses
+  '(("présent" "imparfait" "futur simple" "conditionnel présent")
+    ("passé composé" "conditionnel passé" "subjonctif présent"))
+  "Tenses shown by `+my/french-verb': one org table per sublist, columns in order.")
+
+(defun +my/french-verb-close ()
+  "Kill the French verb buffer and its frame."
+  (interactive)
+  (let ((frame (selected-frame)))
+    (kill-buffer (current-buffer))
+    (when (equal (frame-parameter frame 'name) "french-verb")
+      (delete-frame frame))))
+
+(defun +my/french-verb (word)
+  "Show what verb form WORD is, its infinitive, and conjugation tables."
+  (require 'gptel)
+  (let* ((frame (make-frame '((name . "french-verb") (width . 135) (height . 32))))
+         (buf (get-buffer-create "*french-verb*")))
+    (select-frame-set-input-focus frame)
+    (with-selected-frame frame
+      (switch-to-buffer buf)
+      (erase-buffer)
+      (org-mode)
+      (insert (format "* %s\n\n" word) "/asking Claude…/\n")
+      (local-set-key (kbd "q") #'+my/french-verb-close)
+      (evil-local-set-key 'normal (kbd "q") #'+my/french-verb-close)
+      (let ((gptel-model 'claude-haiku-5-5))
+        (gptel-request
+            (format "Word selected while reading a French book: %s" word)
+          :buffer buf
+          :system
+          (concat
+           "You help an English speaker learning French. Reply in org-mode markup only, "
+           "no preamble, no code fences.\n"
+           "If the word is a conjugated verb or verb form: first line "
+           "\"*<word>* → *<infinitive>* (<English meaning>) — <tense/mood>, <person(s)>\" "
+           "(list every reading if ambiguous). Then these org tables, each with a "
+           "header row | personne | <tense> | … | and rows je, tu, il/elle/on, nous, vous, "
+           "ils/elles: "
+           (mapconcat (lambda (tenses) (concat "[" (string-join tenses ", ") "]"))
+                      +my/french-verb-tenses " then ")
+           ". Use full forms with pronoun (j'ai parlé, que je parle). "
+           "Then one short line noting irregularities or the auxiliary if notable.\n"
+           "If it is not a verb: give its part of speech, lemma and English meaning in one line.")
+          :callback
+          (lambda (response info)
+            (when (buffer-live-p buf)
+              (with-current-buffer buf
+                ;; gptel may also call back with non-text values, e.g.
+                ;; (reasoning . "…") for thinking blocks; only text is shown,
+                ;; and only nil means the request failed.
+                (when (or (stringp response) (null response))
+                  (goto-char (point-min))
+                  (when (search-forward "/asking Claude…/\n" nil t)
+                    (replace-match ""))
+                  (goto-char (point-max))
+                  (insert (or response
+                              (format "/request failed: %s/" (plist-get info :status))))
+                  (org-table-map-tables #'org-table-align t)
+                  (goto-char (point-min)))))))))))
 
 ;; so-long: when a file declares its own major mode (e.g. a "# -*- mode: org -*-"
 ;; prop line, as my generated Claude transcript org files do), trust that mode
@@ -315,7 +413,7 @@
 (use-package! lsp-tailwindcss
   :when (modulep! +lsp)
   :init
-  (setq! lsp-tailwindcss-add-on-mode t)
+  (setopt lsp-tailwindcss-add-on-mode t)
   :config
   (add-to-list 'lsp-tailwindcss-major-modes 'astro-ts-mode))
 
@@ -459,7 +557,17 @@
 
 ;; C-MODE
 ;; ~/.emacs.d/modules/lang/cc/README.org
+
+;; Drop the file-templates rule that seeds every new .cc/.cpp with
+;; #include "<name>.h". A PRED with no plist deletes the rule; the main.cpp
+;; and header (.h/.hpp include-guard) templates are kept.
+(set-file-template! "\\.c\\(?:c\\|pp\\)$")
 (after! lsp-clangd
+  ;; Use Xcode's clangd, not the Nix one (doom-tools clang-tools): the Nix
+  ;; wrapper injects nixpkgs libc++/libSystem headers that clash with the Xcode
+  ;; SDK (e.g. "unknown type name 'uint8_t'") when the build uses Apple clang.
+  (setq lsp-clients-clangd-executable
+        (string-trim (shell-command-to-string "xcrun --find clangd")))
   (setq lsp-clients-clangd-args
         '("-j=3"
           "--background-index"

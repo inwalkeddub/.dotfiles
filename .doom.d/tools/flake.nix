@@ -27,7 +27,8 @@
 
           # ── LSP servers ──
           typescript-language-server   # ts-ls — :lang javascript / web
-          typescript                   # tsserver backend it drives
+          typescript_5                 # tsserver backend it drives (5.x: `typescript` is now 7.x, the
+                                       # native Go port — tsc only, no tsserver; lsp-mode needs tsserver)
           pyright                      # :lang python +lsp +pyright
           bash-language-server         # :lang sh +lsp (integrates shellcheck)
           yaml-language-server         # :lang yaml +lsp
@@ -43,6 +44,9 @@
           # ── Runtimes (global floor for scratch/exercise trees; projects that
           #    pin their own via devshell + direnv still win per-buffer) ──
           clojure # tools.deps CLI — clojure-lsp classpath lookup; ships its own JDK
+          leiningen # deps.edn is the default; lein only for the ~51 legacy project.clj
+                    # repos under /Volumes/dev/clojure. Its wrapper pins its own JDK
+                    # (like clojure), so no separate jdk entry is needed.
 
           # ── Per-directory environments (zsh hook + Doom's envrc integration) ──
           direnv     # loads/unloads project env on cd; envrc.el shells out to it

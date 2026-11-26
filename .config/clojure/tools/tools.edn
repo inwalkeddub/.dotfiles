@@ -1,3 +1,1 @@
-{:lib io.github.clojure/tools.tools
- :coord {:git/tag "v0.3.1"
-         :git/sha "859a6156802eaa49f2488ae087421091018586f7"}}
+{:lib io.github.clojure/tools.tools, :coord {:git/tag "v0.3.8", :git/sha "fd43f6e"}}

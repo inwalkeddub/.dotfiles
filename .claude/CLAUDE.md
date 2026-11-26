@@ -12,14 +12,18 @@ topic (`* Admin`, `* Languages`, …); snapshots live in `claude-<topic>/`.
 
 # Learning languages: comparisons
 
-I'm learning/refreshing: **Elisp, Clojure, Swift, C, Python, JavaScript**
-(I'll add more over time). When we discuss a construct in one of them:
+I'm learning/refreshing: **Elisp, Clojure, Swift, C, C++, Python,
+JavaScript** (I'll add more over time). When we discuss a construct in one of
+them:
 
 - **On request** ("how does Clojure do this?"): answer fully.
-- **Proactively**: when another roster language has a good analogue (a
-  counterpart that works differently *or* the same way), add a "Compare:" block
-  after the main answer: at most 2 languages, at most ~2 lines each. Skip it
-  when nothing fits well. I can always ask for more.
+- **Proactively**: add a "Compare:" block after the main answer, one line per
+  language, covering by default **Python, Clojure, JavaScript, C++, Swift**
+  (skip the one we're discussing). Show how each handles the construct, whether
+  it works differently *or* the same way; if a language has no real
+  counterpart, say so in a few words rather than forcing an analogy. Add other
+  roster languages (Elisp, C) only when one is a notably good fit. I can always
+  ask for more.
 - **Reminders**: on the first language question of a session, read the
   `* Languages` section of `claude-snapshots.org`. When a hook matches the
   current concept, add one line to your reply: "Seen before: <date> <lang> —
