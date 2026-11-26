@@ -196,7 +196,8 @@
       (erase-buffer)
       (org-mode)
       (insert (format "* %s\n\n" word) "/asking Claude…/\n")
-      (local-set-key (kbd "q") #'+my/french-verb-close)
+      ;; Buffer-local only. NOT `local-set-key': in an org-mode buffer the local
+      ;; map is the shared `org-mode-map', so q would close every org buffer.
       (evil-local-set-key 'normal (kbd "q") #'+my/french-verb-close)
       (let ((gptel-model 'claude-haiku-5-5))
         (gptel-request
@@ -433,18 +434,11 @@
 ;; (add-hook 'cider-mode-hook #'company-mode)
 ;; (add-hook 'cider-repl-mode-hook #'company-mode)
 
-;; as per ~/.emacs.d/modules/lang/clojure/README.org
-;; In recent versions, an option has been introduced that attempts to improve
-;; the experience of CIDER by accessing java source & javadocs, though this
-;; option is still currently considered beta.
-(setq cider-enrich-classpath t)
+;; jack in with the :dev alias (user deps.edn: dev/ + classes/ on the classpath)
+(setq cider-clojure-cli-aliases ":dev")
 
 ;; skip warning when using gD to find all references
 (setq cljr-warn-on-eval nil)
-
-;; supports navigating to sources from stack trace
-(setq cider-jdk-src-paths '("/Volumes/dev/java/adoptopenjdk-13.jdk"
-                            "/Volumes/dev/clojure/sources/1.10.1"))
 
 ;; comment to see if this fixes indentation issues in repl after an exception
 ;; (add-hook 'cider-repl-mode-hook #'aggressive-indent-mode)
