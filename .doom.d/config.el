@@ -123,6 +123,15 @@
 (setq org-log-done 'time)                 ; timestamp on completion
 (setq org-log-into-drawer t)              ; tuck state-change/repeat logs into a :LOGBOOK: drawer
 
+;; Agenda follow mode (F): show the entry under point in a side window as j/k
+;; move. Indirect = reuse ONE narrowed side window. The plain version pops the
+;; file via display-buffer, and once the frame can't split further (2 windows
+;; < split-width-threshold) it lands in the agenda's own window instead.
+(setq org-agenda-follow-indirect t)
+;; evil-org-agenda puts F on filter-remove-all, which is also on S; give F back.
+(after! evil-org-agenda
+  (evil-define-key '(motion normal) org-agenda-mode-map "F" #'org-agenda-follow-mode))
+
 ;; Clip capture from any macOS app: Hammerspoon hyper-o copies the selection,
 ;; asks the app for URL/title, and calls `+my/org-clip' via emacsclient -e.
 ;; Opens Doom's small capture frame; C-c C-c files it and closes the frame.
