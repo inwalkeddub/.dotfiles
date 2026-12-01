@@ -48,6 +48,12 @@
                     # repos under /Volumes/dev/clojure. Its wrapper pins its own JDK
                     # (like clojure), so no separate jdk entry is needed.
 
+          # ── Native module builds (vterm) ──
+          cmake # builds vterm-module
+          # libvterm's Makefile calls GNU libtool `glibtool` on macOS. Expose only that
+          # name: the libtool package's bin/libtool would shadow Apple's /usr/bin/libtool.
+          (writeShellScriptBin "glibtool" ''exec ${libtool}/bin/libtool "$@"'')
+
           # ── Per-directory environments (zsh hook + Doom's envrc integration) ──
           direnv     # loads/unloads project env on cd; envrc.el shells out to it
           nix-direnv # fast cached `use flake` implementation for direnv

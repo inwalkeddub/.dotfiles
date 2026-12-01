@@ -122,13 +122,29 @@
 (setq org-enforce-todo-dependencies t)   ; makes :ORDERED: actually bite
 (setq org-log-done 'time)                 ; timestamp on completion
 (setq org-log-into-drawer t)              ; tuck state-change/repeat logs into a :LOGBOOK: drawer
+;; SPC m A (org-archive-subtree-default): archive in place under a per-parent
+;; "Archive :ARCHIVE:" sibling instead of moving the subtree to <file>.org_archive.
+(setq org-archive-default-command #'org-archive-to-archive-sibling)
+;; Work around an org 9.8.6 bug: with the default value t, archiving a visual
+;; selection to the archive sibling loops over EVERY heading in the buffer
+;; (`when' instead of `if' in org-archive.el leaves the map scope nil).
+;; 'start-level keeps region commands to headings at the selection's level.
+(setq org-loop-over-headlines-in-active-region 'start-level)
+;; Open :ARCHIVE: subtrees. Org's own key is C-c C-<tab>, but in terminal
+;; Emacs under tmux (extended-keys off) Ctrl-Tab arrives as plain TAB.
+(map! :after org :map org-mode-map :localleader
+      "TAB" #'org-cycle-force-archived)
+;; Open org files folded to top-level headlines (a file's #+startup: still wins).
+;; In after! because Doom's org-load-hook sets this to nil when org loads.
+(after! org
+  (setq org-startup-folded 'overview))
 
 ;; Agenda follow mode (F): show the entry under point in a side window as j/k
 ;; move. Indirect = reuse ONE narrowed side window. The plain version pops the
 ;; file via display-buffer, and once the frame can't split further (2 windows
 ;; < split-width-threshold) it lands in the agenda's own window instead.
 (setq org-agenda-follow-indirect t)
-;; evil-org-agenda puts F on filter-remove-all, which is also on S; give F back.
+;; evil-org-agenda puts F on filter-remove-all; give F back to follow mode.
 (after! evil-org-agenda
   (evil-define-key '(motion normal) org-agenda-mode-map "F" #'org-agenda-follow-mode))
 
@@ -261,6 +277,12 @@
 ;; f/F/t/T/s/S will repeat last search (after an initial one)
 (after! evil-snipe (setq evil-snipe-repeat-keys t))
 
+;; kkp's delete-frame advice errors on dead frames, which breaks corfu's popup.
+(after! kkp
+  (advice-add 'kkp--pre-delete-frame :before-while
+              (lambda (&optional frame &rest _)
+                (or (null frame) (frame-live-p frame)))))
+
 (display-time-mode t)
 
 ;; ELIDE COMMENTS (cribbed from hideshow.el)
@@ -273,12 +295,6 @@
     (let ((c-reg (hs-inside-comment-p)))
       (when (and c-reg (car c-reg))
         (hs-make-overlay (car c-reg) (cadr c-reg) 'comment)))))
-
-;; PDF
-;;
-;; for pdf-tools on retina
-(setq pdf-view-use-scaling t)
-(setq-default pdf-view-display-size 'fit-width)
 
 ;; HLEDGER
 (setq ledger-binary-path "hledger")
@@ -479,10 +495,6 @@
   (message "LSP ui sideline show hover %s"
            (if lsp-ui-sideline-show-hover "enabled" "disabled")))
 
-;; with SPC SPC counsel-projectile-find-file has sorting disabled, which stuffs
-;; up prescient's ordering, this is fix
-(setq counsel-projectile-sort-files t)
-
 ;; this doesn't work, the error buffer replaces the repl buffer
 ;; (after! cider (set-popup-rule! "^\\*cider-error*" :select nil))
 
@@ -609,9 +621,6 @@
     :server-id 'prolog-ls)))
 
 ;; RETIRED
-;;
-;; C-o will show a list of available actions in a hydra
-;; (setq ivy-read-action-function #'ivy-hydra-read-action)
 ;;
 ;; for access to system library source
 ;; someone reported simply doing this:
